@@ -1,0 +1,18 @@
+homeassistant:
+  name: iStoreOS
+  unit_system: metric
+  time_zone: Asia/Shanghai
+  packages: !include_dir_named packages
+frontend:
+config:
+logger:
+  default: warning
+  logs:
+    custom_components.xiaomi_miot: warning
+    custom_components.midea_ac: warning
+    custom_components.haier: warning
+http:
+  server_port: 8123
+recorder:
+  purge_keep_days: 3
+  commit_interval: 30

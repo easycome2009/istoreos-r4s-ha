@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+HA_CONFIG=/etc/homeassistant
+HA_DATA=/var/lib/homeassistant
+HA_STARTUP_LOG=/var/log/homeassistant-startup.log
+mkdir -p "$HA_DATA"
+mkdir -p "$HA_DATA/packages"
+mkdir -p "$(dirname "$HA_STARTUP_LOG")"
+if [ ! -e "$HA_DATA/configuration.yaml" ]; then
+	cp "$HA_CONFIG/configuration.yaml" "$HA_DATA/configuration.yaml"
+fi
+if [ ! -e "$HA_DATA/custom_components" ]; then
+	ln -s /usr/share/homeassistant/custom_components "$HA_DATA/custom_components"
+fi
+for module in construct miio micloud midealocal async_interrupt atomicwrites \
+	aiohttp_fast_url_dispatcher httpx httpcore anyio h11 ulid_transform; do
+	if ! /usr/bin/python3 -c "import $module" >/dev/null 2>&1; then
+		echo "Home Assistant dependency missing: $module" | tee -a "$HA_STARTUP_LOG" >&2
+		exit 1
+	fi
+done
+echo "Starting Home Assistant with native ARM64 Python runtime" >> "$HA_STARTUP_LOG"
+exec /usr/bin/python3 -u -m homeassistant --config "$HA_DATA" --skip-pip >> "$HA_STARTUP_LOG" 2>&1

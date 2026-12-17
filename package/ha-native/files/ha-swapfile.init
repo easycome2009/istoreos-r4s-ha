@@ -1,0 +1,47 @@
+#!/bin/sh /etc/rc.common
+
+START=90
+STOP=10
+
+SWAPFILE=/overlay/homeassistant.swap
+SWAPSIZE_MB=4096
+
+start() {
+	grep -q " $SWAPFILE " /proc/swaps 2>/dev/null && return 0
+
+	grep -qs " /overlay " /proc/mounts || {
+		logger -t ha-swapfile "overlay is not mounted; disk swap was not enabled"
+		return 0
+	}
+
+	if [ ! -e "$SWAPFILE" ]; then
+		available_mb="$(df -Pm /overlay 2>/dev/null | awk 'NR == 2 { print $4 }')"
+		required_mb=$((SWAPSIZE_MB + 256))
+		case "$available_mb" in
+			''|*[!0-9]*) logger -t ha-swapfile "unable to determine overlay free space"; return 0 ;;
+		esac
+		[ "$available_mb" -ge "$required_mb" ] || {
+			logger -t ha-swapfile "not enough overlay space for ${SWAPSIZE_MB} MiB disk swap"
+			return 0
+		}
+
+		logger -t ha-swapfile "creating ${SWAPSIZE_MB} MiB disk swapfile"
+		rm -f "$SWAPFILE.tmp"
+		umask 077
+		dd if=/dev/zero of="$SWAPFILE.tmp" bs=1M count="$SWAPSIZE_MB" 2>/dev/null || {
+			rm -f "$SWAPFILE.tmp"
+			return 0
+		}
+		/sbin/mkswap "$SWAPFILE.tmp" >/dev/null 2>&1 || {
+			rm -f "$SWAPFILE.tmp"
+			return 0
+		}
+		mv "$SWAPFILE.tmp" "$SWAPFILE"
+	fi
+
+	/sbin/swapon -p 10 "$SWAPFILE" 2>/dev/null || logger -t ha-swapfile "unable to enable $SWAPFILE"
+}
+
+stop() {
+	grep -q " $SWAPFILE " /proc/swaps 2>/dev/null && /sbin/swapoff "$SWAPFILE" || true
+}
