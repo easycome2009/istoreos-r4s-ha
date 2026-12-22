@@ -14,8 +14,12 @@ mkdir -p "$(dirname "$HA_STARTUP_LOG")"
 if [ ! -e "$HA_DATA/configuration.yaml" ]; then
 	cp "$HA_CONFIG/configuration.yaml" "$HA_DATA/configuration.yaml"
 fi
-if [ ! -e "$HA_DATA/custom_components" ]; then
-	ln -s /usr/share/homeassistant/custom_components "$HA_DATA/custom_components"
+if [ ! -e "$HA_DATA/.custom-components-seeded" ]; then
+	mkdir -p "$HA_DATA/custom_components"
+	if [ -d /usr/share/homeassistant/custom_components ]; then
+		cp -Rn /usr/share/homeassistant/custom_components/. "$HA_DATA/custom_components/"
+	fi
+	touch "$HA_DATA/.custom-components-seeded"
 fi
 for module in construct miio micloud midealocal async_interrupt atomicwrites \
 	aiohttp_fast_url_dispatcher httpx httpcore anyio h11 ulid_transform; do

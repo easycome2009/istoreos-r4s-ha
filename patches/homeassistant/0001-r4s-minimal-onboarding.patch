@@ -1,0 +1,37 @@
+diff --git a/homeassistant/components/onboarding/views.py b/homeassistant/components/onboarding/views.py
+index d3144de5..8257042d 100644
+--- a/homeassistant/components/onboarding/views.py
++++ b/homeassistant/components/onboarding/views.py
+@@ -226,7 +226,13 @@ class UserOnboardingView(_BaseOnboardingStepView):
+             area_registry = ar.async_get(hass)
+ 
+             for area in DEFAULT_AREAS:
+-                name = translations[f"component.onboarding.area.{area.key}"]
++                # The minimal R4S build intentionally omits some optional
++                # translation packages.  Keep onboarding functional even if
++                # a default-area translation is not present.
++                name = translations.get(
++                    f"component.onboarding.area.{area.key}",
++                    area.key.replace("_", " ").title(),
++                )
+                 # Guard because area might have been created by an automatically
+                 # set up integration.
+                 if not area_registry.async_get_area_by_name(name):
+@@ -262,12 +268,11 @@ class CoreConfigOnboardingView(_BaseOnboardingStepView):
+             await self._async_mark_done(hass)
+ 
+             # Integrations to set up when finishing onboarding
+-            onboard_integrations = [
+-                "google_translate",
+-                "met",
+-                "radio_browser",
+-                "shopping_list",
+-            ]
++            # The native 1 GB R4S image only needs the integrations selected
++            # by the user (Xiaomi/Midea/Haier).  Do not start optional network
++            # integrations during onboarding; missing optional dependencies
++            # must not make the final onboarding step fail.
++            onboard_integrations: list[str] = []
+ 
+             for domain in onboard_integrations:
+                 # Create tasks so onboarding isn't affected

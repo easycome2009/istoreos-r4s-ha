@@ -1,0 +1,67 @@
+#!/bin/sh
+set -eu
+
+# This prepares an isolated clean clone; it never overwrites existing inputs.
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+INPUTS=$(dirname "$ROOT")
+PYTHON_REF=670a7b3b0ebee25b76d78d6387be1bcb7ae9e676
+
+for path in "$ROOT/feeds/packages" "$ROOT/feeds.conf" "$ROOT/.config" "$INPUTS/r4s-python-reference" \
+    "$INPUTS/r4s-python-original" "$INPUTS/home-assistant-core-2026.9.3" \
+    "$INPUTS/ha-xiaomi-miot" "$INPUTS/ha-midea-ac" "$INPUTS/haier" \
+    "$INPUTS/home-assistant-frontend-20260826.7" "$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl" \
+    "$INPUTS/probatio-0.11.4-py3-none-any.whl"; do
+    if [ -e "$path" ]; then
+        echo "Existing build input: $path. Use a clean isolated clone." >&2
+        exit 1
+    fi
+done
+
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+cd "$ROOT"
+cp configs/feeds.r4s.locked.conf feeds.conf
+./scripts/feeds update -a
+
+git init -q "$INPUTS/r4s-python-reference"
+git -C "$INPUTS/r4s-python-reference" fetch --depth=1 https://github.com/openwrt/packages.git "$PYTHON_REF"
+git -C "$INPUTS/r4s-python-reference" switch --detach FETCH_HEAD
+mv feeds/packages/lang/python "$INPUTS/r4s-python-original"
+cp -a "$INPUTS/r4s-python-reference/lang/python" feeds/packages/lang/python
+./scripts/feeds update -i -a
+./scripts/feeds install -a
+# This unselected package has a recursive Kconfig dependency with this feed set.
+./scripts/feeds uninstall luci-app-weechat
+
+clone_revision() {
+    target=$1 url=$2 revision=$3
+    git init -q "$target"
+    git -C "$target" fetch --depth=1 "$url" "$revision"
+    git -C "$target" switch --detach FETCH_HEAD
+}
+
+clone_revision "$INPUTS/home-assistant-core-2026.9.3" https://github.com/home-assistant/core.git 6de5eb18cd4502f94af44cfff3a02250d88716ed
+git -C "$INPUTS/home-assistant-core-2026.9.3" apply "$ROOT/patches/homeassistant/0001-r4s-minimal-onboarding.patch"
+clone_revision "$INPUTS/ha-xiaomi-miot" https://github.com/al-one/hass-xiaomi-miot.git 50f9fc31ca760615864336bc0e79eaea789d7324
+clone_revision "$INPUTS/ha-midea-ac" https://github.com/Kyuruki/HomeAssistant-MideaAC-Integration.git 2460087e3cd76fa928a10979e42d60d2e8fb63c8
+git -C "$INPUTS/ha-midea-ac" apply "$ROOT/patches/midea-ac/0001-use-midea-local-11.patch"
+clone_revision "$INPUTS/haier" https://github.com/banto6/haier.git 8ad7cde54b0bd5dc0b18cef4b3bf7c3a5140db4b
+
+frontend="$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl"
+curl -fL --retry 3 -o "$frontend" 'https://files.pythonhosted.org/packages/8c/ea/1a4fd4fb013d4d9fb1eebfb9e3a21146d3b8488a9eb8999dd664180b6719/home_assistant_frontend-20260826.7-py3-none-any.whl'
+printf '%s  %s\n' a2714fdc1ba9fac29e380ae3b57a37a1a04cbc6f0f58bff3458c2281b9152a94 "$frontend" | sha256sum -c -
+unzip -q "$frontend" 'hass_frontend/*' -d "$INPUTS/home-assistant-frontend-20260826.7"
+
+probatio="$INPUTS/probatio-0.11.4-py3-none-any.whl"
+curl -fL --retry 3 -o "$probatio" 'https://files.pythonhosted.org/packages/0c/1c/728ee57e0ae8d7fce6c7afb5b5d2ca43d38098c2b5e756c251c1a79c0574/probatio-0.11.4-py3-none-any.whl'
+printf '%s  %s\n' 39edf5370c2ebe4b06bc0d78b53c97fe23c05d5266e599cf40660ce90d88b270 "$probatio" | sha256sum -c -
+cp configs/r4s-1g-ha.config .config
+make defconfig
+if ! grep -qx 'CONFIG_PACKAGE_homeassistant-core=y' .config; then
+    echo 'Home Assistant was not selected by defconfig.' >&2
+    exit 1
+fi
+if grep -Eq '^CONFIG_PACKAGE_(openbox|open-box|dockerd|containerd)=y$' .config; then
+    echo 'The resulting configuration unexpectedly includes OpenBox or Docker.' >&2
+    exit 1
+fi
+echo 'Inputs prepared. Inspect .config and run make -j4 V=s; this is not yet a verified release build.'

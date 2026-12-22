@@ -1,0 +1,21 @@
+--- a/netifaces.c
++++ b/netifaces.c
+@@ -1803,11 +1803,11 @@
+-      struct msghdr msghdr = {
+-        &sanl_from,
+-        sizeof(sanl_from),
+-        &iov,
+-        1,
+-        NULL,
+-        0,
+-        0
+-      };
++      struct msghdr msghdr = {
++        .msg_name = &sanl_from,
++        .msg_namelen = sizeof(sanl_from),
++        .msg_iov = &iov,
++        .msg_iovlen = 1,
++        .msg_control = NULL,
++        .msg_controllen = 0,
++        .msg_flags = 0
++      };

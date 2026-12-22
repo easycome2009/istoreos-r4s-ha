@@ -5,6 +5,7 @@
 ## 本次修改
 
 - HA 启动目录改为 `/overlay/homeassistant`；只有 `/overlay` 确认为 ext4/f2fs 块设备挂载时才启动，防止配置写入临时内存。
+- 首次启动时将预装自定义集成复制到持久化目录，之后保留用户的修改；HACS 和集成更新不再写入只读的系统目录。
 - 新增 `resize-r4s-userdata` 服务：仅对设备树标识为 NanoPi R4S、且 `/overlay` 为 MMC 第三分区的情况操作；目标大小为 8 GiB，不缩小较大的分区，并在卡容量不足、存在后续分区或分区工具检查失败时跳过。
 - 更新 HA 软件包依赖，包含扩容所需工具；新增不选择 OpenBox 和 Docker 的构建配置片段。
 
@@ -14,9 +15,15 @@
 
 源码快照基于 iStoreOS `83cda09f2609f18be819909c4e632e6c85cef3ec`，但旧成功构建使用过另外的 WSL 活动仓库和经过修改的 `feeds/packages`。历史记录提到主树提交 `b7519f8`、feed 提交 `2772d36`；两者目前均未在保存的源码快照中找到。旧构建的具体 feeds 锁定版本、完整构建环境和后处理步骤仍需恢复。
 
-2026-12-22 在隔离 WSL 环境中用公开 feeds 进行预检查，出现 `python3-aiohttp`、`python3-annotatedyaml` 等 HA 依赖缺失，以及 LuCI 包的 Kconfig 递归依赖。切勿忽略这些错误继续发布。
+2026-12-22 在隔离 WSL 环境中用公开 feeds 进行预检查，出现 `python3-aiohttp`、`python3-annotatedyaml` 等 HA 依赖缺失，以及 LuCI 包的 Kconfig 递归依赖。已从本地快照恢复部分配方，添加缺失的异步网络包，并尝试以固定的 OpenWrt Python 3.14 配方替代缺失 feed；此组合不是原 feed，仍需完整编译及运行时验证。
 
 本机保存有 HA Core 2026.9.3 源码、20260826.7 前端 wheel 和部分第三方集成；HA 上游源码和 Midea 集成存在本地补丁。公开构建流程需要恢复、审阅并记录这些补丁和所有输入的版本与校验值，不能假设上游原始源码与旧镜像相同。旧镜像的启动区还引用官方 R4S 1GB 镜像数据，需要确定其来源、授权和可复现的生成方式。
+
+## 试验性构建准备
+
+`configs/feeds.r4s.locked.conf` 固定本次试验的 feed 版本；`scripts/r4s-prepare-build.sh` 在**全新的隔离克隆**中准备这些 feeds、固定提交的 HA 与三个集成、前端和 `probatio` wheel，并校验 wheel 的 SHA-256。脚本会用固定提交 `670a7b3b0ebee25b76d78d6387be1bcb7ae9e676` 的 OpenWrt Python feed 替代缺失的原 feed，使用 Python 3.14.7；这是新的实验构建输入，不是旧镜像的精确复现。
+
+脚本拒绝覆盖既有 feeds、`.config` 或输入目录。其构建环境和端到端结果尚未验证，不能据此声称构建可复现。构建使用的 Linux 依赖、上游许可证、启动区生成方式和最终软件包版本仍需验收。
 
 ## 已执行检查
 
@@ -27,6 +34,7 @@ sh -n package/ha-native/files/hass-native
 sh -n package/ha-native/files/homeassistant.init
 sh -n package/ha-native/files/resize-r4s-userdata.init
 python3 tests/test_r4s_grow.py
+python3 tests/test_ha_persistence.py
 sh tests/test-r4s-layout.sh
 ```
 
