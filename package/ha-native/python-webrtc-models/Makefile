@@ -14,7 +14,7 @@ define Package/python3-webrtc-models
   CATEGORY:=Languages
   SUBMENU:=Python
   TITLE:=WebRTC data models
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3-light +python3-mashumaro
 endef
 
 define Build/Compile
