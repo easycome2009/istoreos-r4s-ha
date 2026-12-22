@@ -1,11 +1,11 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=python-propcache
-PKG_VERSION:=0.5.4
+PKG_VERSION:=0.5.2
 PKG_RELEASE:=1
-PKG_SOURCE:=propcache-0.5.4.tar.gz
-PKG_SOURCE_URL:=https://files.pythonhosted.org/packages/b3/9a/9fbf4e4ec0c2d7f1c32519fff782ef467859b8faa9fbc5331a96f6395d43
-PKG_HASH:=ff6b113f50bc066a698db5d944d2c6dc7507168dd3341e255a8892fd0715a558
+PKG_SOURCE:=propcache-$(PKG_VERSION).tar.gz
+PKG_SOURCE_URL:=https://files.pythonhosted.org/packages/source/p/propcache
+PKG_HASH:=01c4fc7480cd0598bb4b57022df55b9ca296da7fc5a8760bd8451a7e63a7d427
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -22,7 +22,7 @@ endef
 
 define Package/python3-propcache/install
 	$(INSTALL_DIR) $(1)/usr/lib/python3.14/site-packages/propcache
-	$(CP) $(PKG_BUILD_DIR)/../propcache-0.5.4/src/propcache/. $(1)/usr/lib/python3.14/site-packages/propcache/
+	$(CP) $(PKG_BUILD_DIR)/../propcache-$(PKG_VERSION)/src/propcache/. $(1)/usr/lib/python3.14/site-packages/propcache/
 endef
 
 $(eval $(call BuildPackage,python3-propcache))

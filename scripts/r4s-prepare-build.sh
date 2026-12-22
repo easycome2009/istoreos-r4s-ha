@@ -30,6 +30,7 @@ cp -a "$INPUTS/r4s-python-reference/lang/python" feeds/packages/lang/python
 git -C feeds/packages apply "$ROOT/patches/feeds/0001-python-sqlalchemy-2.0.52.patch"
 git -C feeds/packages apply "$ROOT/patches/feeds/0002-python-cryptography-48.0.1.patch"
 git -C feeds/packages apply "$ROOT/patches/feeds/0003-python-pyopenssl-26.2.0.patch"
+git -C feeds/packages apply "$ROOT/patches/feeds/0004-python-zeroconf-0.151.1.patch"
 ./scripts/feeds update -i -a
 ./scripts/feeds install -a
 # This unselected package has a recursive Kconfig dependency with this feed set.

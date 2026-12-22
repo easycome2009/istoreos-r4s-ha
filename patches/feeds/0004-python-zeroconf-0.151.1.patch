@@ -1,0 +1,17 @@
+diff --git a/lang/python/python-zeroconf/Makefile b/lang/python/python-zeroconf/Makefile
+--- a/lang/python/python-zeroconf/Makefile
++++ b/lang/python/python-zeroconf/Makefile
+@@ -9,11 +9,11 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=python-zeroconf
+-PKG_VERSION:=0.148.0
++PKG_VERSION:=0.151.1
+ PKG_RELEASE:=1
+ 
+ PYPI_NAME:=zeroconf
+-PKG_HASH:=03fcca123df3652e23d945112d683d2f605f313637611b7d4adf31056f681702
++PKG_HASH:=2594832108af9a74eeebe87af96666ae24a006cb7eb8ba80073144dca8291610
+ 
+ PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
+ PKG_LICENSE:=LGPL-2.1-or-later
