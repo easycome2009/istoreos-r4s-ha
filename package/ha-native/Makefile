@@ -25,7 +25,7 @@ define Package/homeassistant-core
 	+python3-httpx +python3-httpcore +python3-anyio +python3-h11 +python3-aiohttp-fast-url-dispatcher +python3-aiohttp-zlib-ng \
 	+python3-jinja2 +python3-lru-dict +python3-orjson +python3-packaging +python3-pyopenssl +python3-slugify \
 	+python3-typing-extensions +python3-ulid-transform +python3-voluptuous +python3-voluptuous-serialize +python3-yarl +python3-sniffio \
-	+python3-tzlocal
+	+python3-tzlocal +sfdisk +partx-utils +resize2fs
 endef
 
 define Package/homeassistant-core/description
@@ -69,6 +69,7 @@ define Package/homeassistant-core/install
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/homeassistant.init $(1)/etc/init.d/homeassistant
 	$(INSTALL_BIN) ./files/ha-swapfile.init $(1)/etc/init.d/ha-swapfile
+	$(INSTALL_BIN) ./files/resize-r4s-userdata.init $(1)/etc/init.d/resize-r4s-userdata
 	$(INSTALL_DIR) $(1)/usr/sbin
 	$(INSTALL_BIN) ./files/hass-native $(1)/usr/sbin/hass-native
 endef

@@ -1,0 +1,53 @@
+#!/bin/sh /etc/rc.common
+
+START=85
+
+start() {
+	local part disk name start current total target desired
+	local table current_table
+	tr '\000' '\n' </proc/device-tree/compatible 2>/dev/null | grep -qx 'friendlyarm,nanopi-r4s' || return 0
+	part="$(awk '$2 == "/overlay" { print $1; exit }' /proc/mounts)"
+	case "$part" in
+		/dev/mmcblk[0-9]*p3) ;;
+		*) logger -t r4s-autogrow "unexpected overlay device; skipping expansion"; return 0 ;;
+	esac
+	disk="${part%p3}"
+	name="${disk##*/}"
+	[ -r "/sys/class/block/${name}p3/start" ] || return 0
+	[ -r "/sys/class/block/${name}p3/size" ] || return 0
+	[ -r "/sys/class/block/${name}/size" ] || return 0
+	[ "$(cat "/sys/class/block/${name}/queue/logical_block_size")" = 512 ] || return 0
+	start="$(cat "/sys/class/block/${name}p3/start")"
+	current="$(cat "/sys/class/block/${name}p3/size")"
+	total="$(cat "/sys/class/block/${name}/size")"
+	case "$start:$current:$total" in *[!0-9:]*|::*|*:) return 0 ;; esac
+	[ "$(blkid -o value -s TYPE "$part" 2>/dev/null)" = ext4 ] || return 0
+	command -v sfdisk >/dev/null && command -v partx >/dev/null && command -v resize2fs >/dev/null || return 0
+
+	# Keep the rest of the card available for a separate data partition.
+	target=16777216
+	if [ "$current" -lt "$target" ]; then
+		[ "$((start + target))" -le "$total" ] || {
+			logger -t r4s-autogrow "card is too small for the 8 GiB overlay; skipping"
+			return 0
+		}
+		table="$(sfdisk -d "$disk" 2>/dev/null)" || return 0
+		printf '%s\n' "$table" | grep -Eq '^label: dos$' || return 0
+		current_table="$(printf '%s\n' "$table" | grep -c "^${disk}p[4-9][0-9]*[[:space:]]*:")"
+		[ "$current_table" -eq 0 ] || {
+			logger -t r4s-autogrow "later partition exists; skipping expansion"
+			return 0
+		}
+		desired="size=$target"
+		printf '%s\n' "$desired" | sfdisk --no-act --no-reread -N 3 "$disk" >/dev/null 2>&1 || return 0
+		printf '%s\n' "$desired" | sfdisk --no-reread -N 3 "$disk" >/dev/null 2>&1 || {
+			logger -t r4s-autogrow "partition table update failed"
+			return 0
+		}
+		if ! partx -u --nr 3 "$disk" >/dev/null 2>&1; then
+			logger -t r4s-autogrow "partition updated; reboot before filesystem expansion"
+			return 0
+		fi
+	fi
+	resize2fs "$part" >/dev/null 2>&1 || logger -t r4s-autogrow "filesystem expansion failed"
+}

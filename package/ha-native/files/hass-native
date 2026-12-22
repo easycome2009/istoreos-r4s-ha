@@ -2,8 +2,12 @@
 set -eu
 
 HA_CONFIG=/etc/homeassistant
-HA_DATA=/var/lib/homeassistant
+HA_DATA=/overlay/homeassistant
 HA_STARTUP_LOG=/var/log/homeassistant-startup.log
+if ! grep -qs ' /overlay ' /proc/mounts; then
+	echo 'Home Assistant requires a mounted persistent /overlay; refusing to use temporary storage' >&2
+	exit 1
+fi
 mkdir -p "$HA_DATA"
 mkdir -p "$HA_DATA/packages"
 mkdir -p "$(dirname "$HA_STARTUP_LOG")"
