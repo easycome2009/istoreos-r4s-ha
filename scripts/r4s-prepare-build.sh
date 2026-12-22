@@ -47,13 +47,22 @@ clone_revision "$INPUTS/ha-midea-ac" https://github.com/Kyuruki/HomeAssistant-Mi
 git -C "$INPUTS/ha-midea-ac" apply "$ROOT/patches/midea-ac/0001-use-midea-local-11.patch"
 clone_revision "$INPUTS/haier" https://github.com/banto6/haier.git 8ad7cde54b0bd5dc0b18cef4b3bf7c3a5140db4b
 
+get_wheel() {
+    destination=$1 url=$2
+    if [ -n "${R4S_BUILD_CACHE:-}" ] && [ -f "$R4S_BUILD_CACHE/$(basename "$destination")" ]; then
+        cp "$R4S_BUILD_CACHE/$(basename "$destination")" "$destination"
+    else
+        curl -fL --retry 3 -o "$destination" "$url"
+    fi
+}
+
 frontend="$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl"
-curl -fL --retry 3 -o "$frontend" 'https://files.pythonhosted.org/packages/8c/ea/1a4fd4fb013d4d9fb1eebfb9e3a21146d3b8488a9eb8999dd664180b6719/home_assistant_frontend-20260826.7-py3-none-any.whl'
+get_wheel "$frontend" 'https://files.pythonhosted.org/packages/8c/ea/1a4fd4fb013d4d9fb1eebfb9e3a21146d3b8488a9eb8999dd664180b6719/home_assistant_frontend-20260826.7-py3-none-any.whl'
 printf '%s  %s\n' a2714fdc1ba9fac29e380ae3b57a37a1a04cbc6f0f58bff3458c2281b9152a94 "$frontend" | sha256sum -c -
 unzip -q "$frontend" -d "$INPUTS/home-assistant-frontend-20260826.7"
 
 probatio="$INPUTS/probatio-0.11.4-py3-none-any.whl"
-curl -fL --retry 3 -o "$probatio" 'https://files.pythonhosted.org/packages/0c/1c/728ee57e0ae8d7fce6c7afb5b5d2ca43d38098c2b5e756c251c1a79c0574/probatio-0.11.4-py3-none-any.whl'
+get_wheel "$probatio" 'https://files.pythonhosted.org/packages/0c/1c/728ee57e0ae8d7fce6c7afb5b5d2ca43d38098c2b5e756c251c1a79c0574/probatio-0.11.4-py3-none-any.whl'
 printf '%s  %s\n' 39edf5370c2ebe4b06bc0d78b53c97fe23c05d5266e599cf40660ce90d88b270 "$probatio" | sha256sum -c -
 cp configs/r4s-1g-ha.config .config
 make defconfig
