@@ -44,6 +44,10 @@ sh tests/test-r4s-layout.sh
 
 最后一项需要 Linux 的 `sfdisk`、`truncate` 和足以创建 12 GiB 稀疏文件的文件系统。测试使用临时文件，不操作真实磁盘。模拟测试覆盖正常扩容、已有后续分区、小卡、非 R4S、非 ext4、内核刷新失败和已扩容情况；它不等同于真实设备测试。
 
+### 旧镜像隔离测试（2026-12-22）
+
+从旧镜像的 SquashFS 提取独立根文件系统，使用 QEMU user 模拟 ARM64：Python 3.14.2 可导入 HA bootstrap。将 `colorlog`、前端版本元数据、SQLAlchemy、FNV 和 psutil 元数据按待修复版本补入该隔离副本后，HA 配置检查不再报告缺少前端或 recorder 依赖；HA 以 `--skip-pip` 启动后，测试端口返回 HTTP 302，并创建 SQLite 数据库。模拟环境未挂载 `/proc`，且无法直接运行 ARM64 的 FFmpeg 子进程，因此出现相应告警。该测试使用了旧镜像根文件系统和额外安装的 wheel，**不是新固件构建或实机验收**。
+
 ## 发布前验收
 
 恢复可复现输入并在干净环境编译后，至少需要核对镜像软件包清单不含 OpenBox/Docker，验证首次启动、网络、HA 首次配置、重启后的账号和数据库、断电恢复、2 GiB 到 8 GiB 的扩容、后续分区保护及 4 GiB Swap。实机验收应使用备用卡，并保留现有可用系统。
