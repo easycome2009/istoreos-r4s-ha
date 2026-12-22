@@ -1,117 +1,54 @@
-iStoreOS 是入门级的路由系统，也是入门级的 NAS 系统，
-基于原版 OpenWRT，在 ARS2 上经过长期迭代，最终开放适配到多个硬件平台
+# iStoreOS + 原生 Home Assistant：NanoPi R4S 1GB
 
-更多信息请参阅 https://github.com/istoreos
+这是面向 **FriendlyELEC NanoPi R4S 1GB（ARM64）** 的实验性固件项目，基于 iStoreOS，将 Home Assistant Core 集成到路由系统中，以原生进程和 OpenWrt `procd` 服务运行，**不依赖 Docker**。项目同时包含 R4S 1GB 镜像布局适配和 Open-Box。
 
+> **测试版，不建议用于生产环境。** 当前镜像中的 Home Assistant 数据目录位于 `/var/lib/homeassistant`，而 `/var` 是临时文件系统。账号、配置和数据库可能在重启后丢失。请先修复并验证持久化，再用于日常运行。
 
-以下是 OpenWRT 原始的 README
---------
+## 已完成的工作
 
-![OpenWrt logo](include/logo.png)
+- 基于 iStoreOS 25.12 的源码快照，适配 NanoPi R4S 1GB 镜像构建与分区布局。
+- 增加 `package/ha-native/`：Home Assistant 原生服务、启动脚本、Python 依赖包构建配方及 Swap 服务。
+- 将 Home Assistant Core 2026.9.3 集成到测试镜像，使用系统 Python 3.14.2 和 NumPy 2.3.4，启动时检查架构和关键模块，不在启动时自动执行 pip。
+- 测试镜像内包含 Xiaomi Miot、Midea AC、Haier、AUX Cloud 自定义集成，以及 Open-Box v0.1.260。
+- 提供条件式 4 GiB Swap 服务：只有 `/overlay` 有足够空间时才创建并启用。
 
-OpenWrt Project is a Linux operating system targeting embedded devices. Instead
-of trying to create a single, static firmware, OpenWrt provides a fully
-writable filesystem with package management. This frees you from the
-application selection and configuration provided by the vendor and allows you
-to customize the device through the use of packages to suit any application.
-For developers, OpenWrt is the framework to build an application without having
-to build a complete firmware around it; for users this means the ability for
-full customization, to use the device in ways never envisioned.
+各家设备集成是否可用取决于设备型号、网络、账号和第三方接口；不能保证所有设备均已测试或可用。
 
-Sunshine!
+## 测试镜像
 
-## Download
+镜像及软件包清单见 [Releases](https://github.com/easycome2009/istoreos-r4s-ha/releases)。本次发布的是 2026-10-06 构建的设备测试镜像：
 
-Built firmware images are available for many architectures and come with a
-package selection to be used as WiFi home router. To quickly find a factory
-image usable to migrate from a vendor stock firmware to OpenWrt, try the
-*Firmware Selector*.
+| 项目 | 内容 |
+| --- | --- |
+| 硬件 | NanoPi R4S 1GB，ARM64 |
+| 系统 | iStoreOS 25.12.5，Linux 6.12.94 |
+| Home Assistant | Core 2026.9.3，原生服务，无 Docker |
+| Open-Box | v0.1.260，镜像内默认面板端口 `2026` |
+| 镜像 | `istoreos-r4s-1g-ha-2026.9.3-py314-openbox-v0.1.260-sdcard.img`，641 MiB |
+| SHA-256 | `9c60fe726aacc0153c85c85921c3521ac461deae4dff23bd146470c3e8131e08` |
 
-* [OpenWrt Firmware Selector](https://firmware-selector.openwrt.org/)
+这份原始镜像曾在项目设备上刷写并启动，之后可访问 iStoreOS 和 Open-Box 面板；这不代表所有硬件、Home Assistant 集成、重启持久化或长期稳定性均已验证。设备后来升级到 Open-Box v0.1.518 属于运行时修改，**未包含在本发布镜像中**。
 
-If your device is supported, please follow the **Info** link to see install
-instructions or consult the support resources listed below.
+## 写卡与访问
 
-## 
+1. 下载 `.img` 镜像，并用发布中的 `SHA256SUMS.txt` 校验。
+2. 使用 balenaEtcher，或使用 Rufus 的 DD 镜像模式写入备用 microSD 卡。**写卡会清除目标卡上的数据，请确认设备。**
+3. 将卡插入 R4S，从 LAN 口连接电脑并启动。此前测试设备使用 `192.168.100.1`，但访问地址取决于实际镜像配置和网络环境。
+4. 在管理页面检查网络和服务。此前测试镜像 Open-Box 面板位于 `http://192.168.100.1:2026/`；首次使用时按面板提示设置密码。
 
-An advanced user may require additional or specific package. (Toolchain, SDK, ...) For everything else than simple firmware download, try the wiki download page:
+镜像分区表包含约 64 MiB 启动分区、512 MiB 系统分区和 2 GiB userdata 分区；启动区部分内容来自官方 R4S 1GB 镜像。镜像本身约 641 MiB，写入更大的卡后不能假定剩余空间会自动可用。
 
-* [OpenWrt Wiki Download](https://openwrt.org/downloads)
+## 已知限制
 
-## Development
+- **HA 数据持久化未完成：** `/var/lib/homeassistant` 位于临时文件系统，重启可能丢失账号、配置和数据库。
+- **自动扩容不完整：** 当前服务只尝试扩大 ext4 文件系统，不会先扩大 userdata 分区；大容量卡剩余空间可能仍未分配。
+- **4 GiB Swap 不保证自动启用：** 初始 userdata 只有 2 GiB，空间不足时服务会跳过创建；需要先安全扩容，再检查 `/proc/swaps`。
+- **联网与代理需单独配置：** WAN、订阅、节点和路由规则依赖实际网络；面板或内核运行不代表代理已经成功。
+- **源码快照不等于可复现构建：** 当前仓库以浅克隆源码树为基础保存定制修改，没有完整上游 Git 历史；原构建 `.config`、完整输入、最终 WSL 定制提交和构建环境尚未全部整理进仓库，因此暂不能保证从仓库重建出此镜像。
+- 镜像及软件版本较旧，安全更新和第三方服务兼容性需要单独评估。
 
-To build your own firmware you need a GNU/Linux, BSD or macOS system (case
-sensitive filesystem required). Cygwin is unsupported because of the lack of a
-case sensitive file system.
+## 源码与上游
 
-### Requirements
+R4S 相关修改主要在 `target/linux/rockchip/image/`、`scripts/gen_image_generic.sh` 和 `package/ha-native/`。仓库快照基于 iStoreOS 提交 `83cda09f2609f18be819909c4e632e6c85cef3ec`；其余代码来自各自上游。
 
-You need the following tools to compile OpenWrt, the package names vary between
-distributions. A complete list with distribution specific packages is found in
-the [Build System Setup](https://openwrt.org/docs/guide-developer/build-system/install-buildsystem)
-documentation.
-
-```
-binutils bzip2 diff find flex gawk gcc-6+ getopt grep install libc-dev libz-dev
-make4.1+ perl python3.7+ rsync subversion unzip which
-```
-
-### Quickstart
-
-1. Run `./scripts/feeds update -a` to obtain all the latest package definitions
-   defined in feeds.conf / feeds.conf.default
-
-2. Run `./scripts/feeds install -a` to install symlinks for all obtained
-   packages into package/feeds/
-
-3. Run `make menuconfig` to select your preferred configuration for the
-   toolchain, target system & firmware packages.
-
-4. Run `make` to build your firmware. This will download all sources, build the
-   cross-compile toolchain and then cross-compile the GNU/Linux kernel & all chosen
-   applications for your target system.
-
-### Related Repositories
-
-The main repository uses multiple sub-repositories to manage packages of
-different categories. All packages are installed via the OpenWrt package
-manager called `opkg`. If you're looking to develop the web interface or port
-packages to OpenWrt, please find the fitting repository below.
-
-* [LuCI Web Interface](https://github.com/openwrt/luci): Modern and modular
-  interface to control the device via a web browser.
-
-* [OpenWrt Packages](https://github.com/openwrt/packages): Community repository
-  of ported packages.
-
-* [OpenWrt Routing](https://github.com/openwrt/routing): Packages specifically
-  focused on (mesh) routing.
-
-* [OpenWrt Video](https://github.com/openwrt/video): Packages specifically
-  focused on display servers and clients (Xorg and Wayland).
-
-## Support Information
-
-For a list of supported devices see the [OpenWrt Hardware Database](https://openwrt.org/supported_devices)
-
-### Documentation
-
-* [Quick Start Guide](https://openwrt.org/docs/guide-quick-start/start)
-* [User Guide](https://openwrt.org/docs/guide-user/start)
-* [Developer Documentation](https://openwrt.org/docs/guide-developer/start)
-* [Technical Reference](https://openwrt.org/docs/techref/start)
-
-### Support Community
-
-* [Forum](https://forum.openwrt.org): For usage, projects, discussions and hardware advise.
-* [Support Chat](https://webchat.oftc.net/#openwrt): Channel `#openwrt` on **oftc.net**.
-
-### Developer Community
-
-* [Bug Reports](https://bugs.openwrt.org): Report bugs in OpenWrt
-* [Dev Mailing List](https://lists.openwrt.org/mailman/listinfo/openwrt-devel): Send patches
-* [Dev Chat](https://webchat.oftc.net/#openwrt-devel): Channel `#openwrt-devel` on **oftc.net**.
-
-## License
-
-OpenWrt is licensed under GPL-2.0
+上游 iStoreOS/OpenWrt 介绍保留在 [README.upstream.md](README.upstream.md)。各组件遵循各自许可证；Open-Box 自有程序的使用与分发条款以其[官方项目](https://github.com/liandu2024/Open-Box)为准。
