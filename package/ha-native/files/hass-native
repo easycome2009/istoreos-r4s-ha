@@ -4,7 +4,7 @@ set -eu
 HA_CONFIG=/etc/homeassistant
 HA_DATA=/overlay/homeassistant
 HA_STARTUP_LOG=/var/log/homeassistant-startup.log
-if ! grep -qs ' /overlay ' /proc/mounts; then
+if ! awk '$2 == "/overlay" && $1 ~ /^\/dev\// && ($3 == "ext4" || $3 == "f2fs") { found = 1 } END { exit !found }' /proc/mounts; then
 	echo 'Home Assistant requires a mounted persistent /overlay; refusing to use temporary storage' >&2
 	exit 1
 fi
