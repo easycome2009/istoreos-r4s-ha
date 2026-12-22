@@ -15,3 +15,12 @@ diff --git a/lang/python/python-sqlalchemy/Makefile b/lang/python/python-sqlalch
  
  PKG_MAINTAINER:=Josef Schlehofer <pepe.schlehofer@gmail.com>
  PKG_LICENSE:=MIT
+@@ -35,7 +35,7 @@ define Package/python3-sqlalchemy
+   SUBMENU:=Python
+   TITLE:=Database Abstraction Library
+   URL:=https://www.sqlalchemy.org
+-  DEPENDS:=+python3 +python3-typing-extensions
++  DEPENDS:=+python3 +python3-typing-extensions +python3-greenlet
+ endef
+ 
+ define Package/python3-sqlalchemy/description
