@@ -23,7 +23,7 @@
 
 `configs/feeds.r4s.locked.conf` 固定本次试验的 feed 版本；`scripts/r4s-prepare-build.sh` 在**全新的隔离克隆**中准备这些 feeds、固定提交的 HA 与三个集成、前端和 `probatio` wheel，并校验 wheel 的 SHA-256。脚本会用固定提交 `670a7b3b0ebee25b76d78d6387be1bcb7ae9e676` 的 OpenWrt Python feed 替代缺失的原 feed，使用 Python 3.14.7；这是新的实验构建输入，不是旧镜像的精确复现。
 
-脚本拒绝覆盖既有 feeds、`.config` 或输入目录。其构建环境和端到端结果尚未验证，不能据此声称构建可复现。构建使用的 Linux 依赖、上游许可证、启动区生成方式和最终软件包版本仍需验收。
+脚本拒绝覆盖既有 feeds、`.config` 或输入目录。2026-12-22 在新的 WSL 隔离检出中，使用已校验的本地 wheel 缓存完成了整个准备脚本；生成的 `.config` 与当前增量构建配置一致。尚未完成两次干净编译及镜像对比，不能据此声称最终镜像可复现。构建使用的 Linux 依赖、上游许可证、启动区生成方式和最终软件包版本仍需验收。
 
 如果已有前端和 `probatio` wheel，可将它们放在同一个缓存目录并设置 `R4S_BUILD_CACHE=/path/to/cache` 后运行准备脚本。脚本会优先复制缓存文件，并对缓存和下载文件执行相同的 SHA-256 校验；没有对应缓存时仍从固定上游地址下载。
 
