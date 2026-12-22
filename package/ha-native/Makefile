@@ -26,7 +26,7 @@ define Package/homeassistant-core
 	+python3-jinja2 +python3-lru-dict +python3-orjson +python3-packaging +python3-pyopenssl +python3-slugify \
 	+python3-typing-extensions +python3-ulid-transform +python3-voluptuous +python3-voluptuous-serialize +python3-yarl +python3-sniffio \
 	+python3-tzlocal +python3-pyjwt +python3-webrtc-models +python3-aiodns +python3-aiogithubapi +python3-aiohttp-fast-zlib +python3-aiohttp-asyncmdnsresolver \
-	+python3-audioop-lts +python3-cronsim +python3-standard-aifc +python3-standard-telnetlib +sfdisk +partx-utils +resize2fs
+	+python3-audioop-lts +python3-colorlog +python3-cronsim +python3-ha-fnv-hash-fast +python3-standard-aifc +python3-standard-telnetlib +sfdisk +partx-utils +resize2fs
 endef
 
 define Package/homeassistant-core/description
@@ -39,6 +39,7 @@ define Build/Prepare
 	$(CP) $(TOPDIR)/../home-assistant-core-2026.9.3/homeassistant/. $(PKG_BUILD_DIR)/homeassistant/
 	$(CP) $(TOPDIR)/../home-assistant-core-2026.9.3/pyproject.toml $(PKG_BUILD_DIR)/
 	$(CP) $(TOPDIR)/../home-assistant-frontend-20260826.7/hass_frontend $(PKG_BUILD_DIR)/hass_frontend
+	$(CP) $(TOPDIR)/../home-assistant-frontend-20260826.7/home_assistant_frontend-20260826.7.dist-info $(PKG_BUILD_DIR)/home_assistant_frontend-20260826.7.dist-info
 	$(CP) $(TOPDIR)/../$(PROBATIO_WHEEL) $(PKG_BUILD_DIR)/$(PROBATIO_WHEEL)
 endef
 
@@ -58,7 +59,7 @@ define Package/homeassistant-core/install
 	unzip -q -o $(PKG_BUILD_DIR)/$(PROBATIO_WHEEL) -d $(1)$(PYTHON3_PKG_DIR)/
 	$(INSTALL_DIR) $(1)$(PYTHON3_PKG_DIR)/hass_frontend
 	$(CP) $(PKG_BUILD_DIR)/hass_frontend/. $(1)$(PYTHON3_PKG_DIR)/hass_frontend/
-	$(INSTALL_DATA) ./files/fnv_hash_fast.py $(1)$(PYTHON3_PKG_DIR)/fnv_hash_fast.py
+	$(CP) $(PKG_BUILD_DIR)/home_assistant_frontend-20260826.7.dist-info $(1)$(PYTHON3_PKG_DIR)/
 	$(INSTALL_DIR) $(1)/usr/share/homeassistant/custom_components/xiaomi_miot
 	$(CP) $(TOPDIR)/../ha-xiaomi-miot/custom_components/xiaomi_miot/. $(1)/usr/share/homeassistant/custom_components/xiaomi_miot/
 	$(INSTALL_DIR) $(1)/usr/share/homeassistant/custom_components/midea_ac

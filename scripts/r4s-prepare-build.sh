@@ -27,6 +27,7 @@ git -C "$INPUTS/r4s-python-reference" fetch --depth=1 https://github.com/openwrt
 git -C "$INPUTS/r4s-python-reference" switch --detach FETCH_HEAD
 mv feeds/packages/lang/python "$INPUTS/r4s-python-original"
 cp -a "$INPUTS/r4s-python-reference/lang/python" feeds/packages/lang/python
+git -C feeds/packages apply "$ROOT/patches/feeds/0001-python-sqlalchemy-2.0.52.patch"
 ./scripts/feeds update -i -a
 ./scripts/feeds install -a
 # This unselected package has a recursive Kconfig dependency with this feed set.
@@ -49,7 +50,7 @@ clone_revision "$INPUTS/haier" https://github.com/banto6/haier.git 8ad7cde54b0bd
 frontend="$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl"
 curl -fL --retry 3 -o "$frontend" 'https://files.pythonhosted.org/packages/8c/ea/1a4fd4fb013d4d9fb1eebfb9e3a21146d3b8488a9eb8999dd664180b6719/home_assistant_frontend-20260826.7-py3-none-any.whl'
 printf '%s  %s\n' a2714fdc1ba9fac29e380ae3b57a37a1a04cbc6f0f58bff3458c2281b9152a94 "$frontend" | sha256sum -c -
-unzip -q "$frontend" 'hass_frontend/*' -d "$INPUTS/home-assistant-frontend-20260826.7"
+unzip -q "$frontend" -d "$INPUTS/home-assistant-frontend-20260826.7"
 
 probatio="$INPUTS/probatio-0.11.4-py3-none-any.whl"
 curl -fL --retry 3 -o "$probatio" 'https://files.pythonhosted.org/packages/0c/1c/728ee57e0ae8d7fce6c7afb5b5d2ca43d38098c2b5e756c251c1a79c0574/probatio-0.11.4-py3-none-any.whl'

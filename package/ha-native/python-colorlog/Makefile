@@ -1,9 +1,9 @@
 include $(TOPDIR)/rules.mk
 PKG_NAME:=python-colorlog
-PKG_VERSION:=6.9.0
+PKG_VERSION:=6.10.1
 PKG_RELEASE:=1
 PYPI_NAME:=colorlog
-PKG_HASH:=bfba54a1b93b94f54e1f4fe48395725a3d92fd2a4af702f6bd70946bdc0c6ac2
+PKG_HASH:=eb4ae5cb65fe7fec7773c2306061a8e63e02efc2c72eba9d27b0fa23c94f1321
 PKG_LICENSE:=MIT
 include $(TOPDIR)/feeds/packages/lang/python/pypi.mk
 include $(INCLUDE_DIR)/package.mk

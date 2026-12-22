@@ -23,6 +23,7 @@ endef
 define Package/python3-psutil-home-assistant/install
 	$(INSTALL_DIR) $(1)/usr/lib/python3.14/site-packages/psutil_home_assistant
 	$(CP) $(PKG_BUILD_DIR)/../psutil-home-assistant-0.0.1/psutil_home_assistant/. $(1)/usr/lib/python3.14/site-packages/psutil_home_assistant/
+	$(CP) $(PKG_BUILD_DIR)/../psutil-home-assistant-0.0.1/psutil_home_assistant.egg-info $(1)/usr/lib/python3.14/site-packages/
 endef
 
 $(eval $(call BuildPackage,python3-psutil-home-assistant))
