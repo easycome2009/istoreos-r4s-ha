@@ -10,7 +10,7 @@ for path in "$ROOT/feeds/packages" "$ROOT/feeds.conf" "$ROOT/.config" "$INPUTS/r
     "$INPUTS/r4s-python-original" "$INPUTS/home-assistant-core-2026.9.3" \
     "$INPUTS/ha-xiaomi-miot" "$INPUTS/ha-midea-ac" "$INPUTS/haier" \
     "$INPUTS/home-assistant-frontend-20260826.7" "$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl" \
-    "$INPUTS/probatio-0.11.4-py3-none-any.whl"; do
+    "$INPUTS/probatio-0.11.4-py3-none-any.whl" "$INPUTS/ha-cloud-wheels"; do
     if [ -e "$path" ]; then
         echo "Existing build input: $path. Use a clean isolated clone." >&2
         exit 1
@@ -67,6 +67,12 @@ unzip -q "$frontend" -d "$INPUTS/home-assistant-frontend-20260826.7"
 probatio="$INPUTS/probatio-0.11.4-py3-none-any.whl"
 get_wheel "$probatio" 'https://files.pythonhosted.org/packages/0c/1c/728ee57e0ae8d7fce6c7afb5b5d2ca43d38098c2b5e756c251c1a79c0574/probatio-0.11.4-py3-none-any.whl'
 printf '%s  %s\n' 39edf5370c2ebe4b06bc0d78b53c97fe23c05d5266e599cf40660ce90d88b270 "$probatio" | sha256sum -c -
+mkdir -p "$INPUTS/ha-cloud-wheels"
+while read -r name expected url; do
+    wheel="$INPUTS/ha-cloud-wheels/$name"
+    get_wheel "$wheel" "$url"
+    printf '%s  %s\n' "$expected" "$wheel" | sha256sum -c -
+done < configs/r4s-cloud-wheels.lock
 cp configs/r4s-1g-ha.config .config
 make defconfig
 if ! grep -qx 'CONFIG_PACKAGE_homeassistant-core=y' .config; then
