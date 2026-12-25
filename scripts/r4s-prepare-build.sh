@@ -11,7 +11,7 @@ for path in "$ROOT/feeds/packages" "$ROOT/feeds.conf" "$ROOT/.config" "$INPUTS/r
     "$INPUTS/ha-xiaomi-miot" "$INPUTS/ha-midea-ac" "$INPUTS/haier" \
     "$INPUTS/home-assistant-frontend-20260826.7" "$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl" \
     "$INPUTS/probatio-0.11.4-py3-none-any.whl" "$INPUTS/ha-cloud-wheels" "$INPUTS/ha-bluetooth-inputs" \
-    "$INPUTS/homeassistant-2026.9.3-py3-none-any.whl" "$INPUTS/ha-core-translations"; do
+    "$INPUTS/homeassistant-2026.9.3-py3-none-any.whl" "$INPUTS/ha-core-translations" "$INPUTS/ha-autoload-wheels"; do
     if [ -e "$path" ]; then
         echo "Existing build input: $path. Use a clean isolated clone." >&2
         exit 1
@@ -32,6 +32,7 @@ git -C feeds/packages apply "$ROOT/patches/feeds/0001-python-sqlalchemy-2.0.52.p
 git -C feeds/packages apply "$ROOT/patches/feeds/0002-python-cryptography-48.0.1.patch"
 git -C feeds/packages apply "$ROOT/patches/feeds/0003-python-pyopenssl-26.2.0.patch"
 git -C feeds/packages apply "$ROOT/patches/feeds/0004-python-zeroconf-0.151.1.patch"
+git -C feeds/packages apply "$ROOT/patches/feeds/0005-libjpeg-turbo-api.patch"
 ./scripts/feeds update -i -a
 ./scripts/feeds install -a
 # This unselected package has a recursive Kconfig dependency with this feed set.
@@ -85,6 +86,12 @@ while read -r name expected url; do
     get_wheel "$artifact" "$url"
     printf '%s  %s\n' "$expected" "$artifact" | sha256sum -c -
 done < configs/r4s-bluetooth-inputs.lock
+mkdir -p "$INPUTS/ha-autoload-wheels"
+while read -r name expected url; do
+    artifact="$INPUTS/ha-autoload-wheels/$name"
+    get_wheel "$artifact" "$url"
+    printf '%s  %s\n' "$expected" "$artifact" | sha256sum -c -
+done < configs/r4s-autoload-wheels.lock
 cp configs/r4s-1g-ha.config .config
 make defconfig
 if ! grep -qx 'CONFIG_PACKAGE_homeassistant-core=y' .config; then
