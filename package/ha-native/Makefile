@@ -21,7 +21,7 @@ define Package/homeassistant-core
   TITLE:=Home Assistant Core (native, no Docker)
   URL:=https://www.home-assistant.io/
 	DEPENDS:=+python3 +python3-annotatedyaml +python3-aiozoneinfo +python3-propcache +python3-numpy +python3-async-timeout +python3-aiohttp +python3-aiohttp-cors +python3-cryptography +python3-yaml +python3-requests +python3-sqlalchemy +python3-zeroconf +python3-construct +python3-miio +python3-micloud +python3-midea-local +python3-py-ccm15 +python3-psutil-home-assistant +python3-hass-nabucasa +python3-janus +python3-pillow +python3-securetar \
-	+python3-astral +python3-async-interrupt +python3-atomicwrites-homeassistant +python3-awesomeversion +python3-bcrypt +python3-ciso8601 \
+	+python3-home-assistant-bluetooth +python3-astral +python3-async-interrupt +python3-atomicwrites-homeassistant +python3-awesomeversion +python3-bcrypt +python3-ciso8601 \
 	+python3-httpx +python3-httpcore +python3-anyio +python3-h11 +python3-aiohttp-fast-url-dispatcher +python3-aiohttp-zlib-ng \
 	+python3-jinja2 +python3-lru-dict +python3-orjson +python3-packaging +python3-pyopenssl +python3-slugify \
 	+python3-typing-extensions +python3-ulid-transform +python3-voluptuous +python3-voluptuous-serialize +python3-yarl +python3-sniffio \

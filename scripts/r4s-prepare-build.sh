@@ -10,7 +10,7 @@ for path in "$ROOT/feeds/packages" "$ROOT/feeds.conf" "$ROOT/.config" "$INPUTS/r
     "$INPUTS/r4s-python-original" "$INPUTS/home-assistant-core-2026.9.3" \
     "$INPUTS/ha-xiaomi-miot" "$INPUTS/ha-midea-ac" "$INPUTS/haier" \
     "$INPUTS/home-assistant-frontend-20260826.7" "$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl" \
-    "$INPUTS/probatio-0.11.4-py3-none-any.whl" "$INPUTS/ha-cloud-wheels"; do
+    "$INPUTS/probatio-0.11.4-py3-none-any.whl" "$INPUTS/ha-cloud-wheels" "$INPUTS/ha-bluetooth-inputs"; do
     if [ -e "$path" ]; then
         echo "Existing build input: $path. Use a clean isolated clone." >&2
         exit 1
@@ -73,6 +73,12 @@ while read -r name expected url; do
     get_wheel "$wheel" "$url"
     printf '%s  %s\n' "$expected" "$wheel" | sha256sum -c -
 done < configs/r4s-cloud-wheels.lock
+mkdir -p "$INPUTS/ha-bluetooth-inputs"
+while read -r name expected url; do
+    artifact="$INPUTS/ha-bluetooth-inputs/$name"
+    get_wheel "$artifact" "$url"
+    printf '%s  %s\n' "$expected" "$artifact" | sha256sum -c -
+done < configs/r4s-bluetooth-inputs.lock
 cp configs/r4s-1g-ha.config .config
 make defconfig
 if ! grep -qx 'CONFIG_PACKAGE_homeassistant-core=y' .config; then
