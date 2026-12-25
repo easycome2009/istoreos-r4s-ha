@@ -33,6 +33,7 @@ git -C feeds/packages apply "$ROOT/patches/feeds/0002-python-cryptography-48.0.1
 git -C feeds/packages apply "$ROOT/patches/feeds/0003-python-pyopenssl-26.2.0.patch"
 git -C feeds/packages apply "$ROOT/patches/feeds/0004-python-zeroconf-0.151.1.patch"
 git -C feeds/packages apply "$ROOT/patches/feeds/0005-libjpeg-turbo-api.patch"
+git -C feeds/packages apply "$ROOT/patches/feeds/0006-pybind11-host-wheel.patch"
 ./scripts/feeds update -i -a
 ./scripts/feeds install -a
 # This unselected package has a recursive Kconfig dependency with this feed set.
