@@ -12,7 +12,7 @@ define Package/python3-home-assistant-bluetooth
   CATEGORY:=Languages
   SUBMENU:=Python
   TITLE:=Home Assistant Bluetooth and pinned dependencies
-  DEPENDS:=+python3-light +python3-async-interrupt +python3-cryptography
+  DEPENDS:=+python3-light +python3-async-interrupt +python3-cryptography +python3-typing-extensions
 endef
 
 define Build/Prepare
