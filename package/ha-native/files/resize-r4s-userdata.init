@@ -1,6 +1,6 @@
 #!/bin/sh /etc/rc.common
 
-START=85
+START=96
 
 start() {
 	local part disk name start current total target desired

@@ -4,12 +4,26 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import re
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "package/ha-native/files/hass-native"
+ROOT = SCRIPT.parents[3]
 
 
 class PersistenceTests(unittest.TestCase):
+    def test_first_boot_runs_after_overlay_is_ready(self):
+        files = [
+            ROOT / "package/base-files/files/etc/init.d/done",
+            ROOT / "package/ha-native/files/resize-r4s-userdata.init",
+            ROOT / "package/ha-native/files/ha-swapfile.init",
+            ROOT / "package/ha-native/files/homeassistant.init",
+        ]
+        priorities = [int(re.search(r"^START=(\d+)$", path.read_text(), re.M).group(1)) for path in files]
+        self.assertEqual(priorities, sorted(set(priorities)))
+        boot = (ROOT / "target/linux/rockchip/image/r4s-ha.bootscript").read_text()
+        self.assertIn("fstools_overlay_fstype=ext4", boot)
+
     def test_seed_once_and_keep_user_changes(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
