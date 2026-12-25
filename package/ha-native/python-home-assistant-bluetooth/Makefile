@@ -27,7 +27,7 @@ endef
 
 define Package/python3-home-assistant-bluetooth/install
 	$(INSTALL_DIR) $(1)/usr/lib/python3.14/site-packages
-	sh $(TOPDIR)/package/ha-native/python-hass-nabucasa/files/install-wheels.sh $(1)/usr/lib/python3.14/site-packages $(PKG_BUILD_DIR)/*.whl
+	sh $(TOPDIR)/package/ha-native/python-hass-nabucasa/files/install-wheels.sh $(1)/usr/lib/python3.14/site-packages $(STAGING_DIR_HOST)/bin/patchelf $(PKG_BUILD_DIR)/*.whl
 	$(CP) $(PKG_BUILD_DIR)/PyRIC-0.1.6.3/pyric $(1)/usr/lib/python3.14/site-packages/
 	$(CP) $(PKG_BUILD_DIR)/PyRIC-0.1.6.3/PyRIC.egg-info $(1)/usr/lib/python3.14/site-packages/PyRIC-0.1.6.3.egg-info
 	$(INSTALL_DIR) $(1)/usr/share/licenses/python3-home-assistant-bluetooth

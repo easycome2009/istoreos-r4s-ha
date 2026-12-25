@@ -26,7 +26,7 @@ endef
 
 define Package/python3-hass-nabucasa/install
 	$(INSTALL_DIR) $(1)/usr/lib/python3.14/site-packages
-	sh ./files/install-wheels.sh $(1)/usr/lib/python3.14/site-packages $(PKG_BUILD_DIR)/*.whl
+	sh ./files/install-wheels.sh $(1)/usr/lib/python3.14/site-packages $(STAGING_DIR_HOST)/bin/patchelf $(PKG_BUILD_DIR)/*.whl
 endef
 
 $(eval $(call BuildPackage,python3-hass-nabucasa))

@@ -33,6 +33,8 @@
 
 云组件使用 `configs/r4s-cloud-wheels.lock` 固定九个上游 wheel 的地址和 SHA-256，准备和打包时均校验。其中 grpcio 和 regex 是上游提供的 ARM64 musl 原生二进制 wheel，其他为 Python wheel；软件包保留各 wheel 的元数据和许可证文件。使用这些 wheel 在旧镜像的隔离 ARM64 模拟根文件系统中导入 HA 云组件并通过配置检查；新固件的构建、云账号连接和实机运行尚未验证。最终发布仍需核对各依赖的许可证及其分发条件。
 
+为兼容 OpenWrt 的 musl 库名称，打包时使用 `patchelf` 将 wheel 中 ELF 文件的 `libc.musl-aarch64.so.1` 依赖改为 `libc.so`。原始 wheel 校验发生在修改之前，修改后的 ELF 已在旧镜像隔离 ARM64 环境中做过导入测试；wheel 原有 RECORD 不反映此处的二进制修改。
+
 蓝牙和 USB 发现依赖由 `configs/r4s-bluetooth-inputs.lock` 固定。该清单包含 ARM64 musl wheel，以及 GPL 授权的 PyRIC 源码包；安装时保留 wheel 中的许可证和 PyRIC 许可证。HA 蓝牙组件已在补入这些输入的旧镜像隔离 ARM64 环境中成功导入，HA 配置检查正常退出；尚未验证真实适配器、扫描、连接或新镜像运行。所有输入的分发条件仍需在发布前审阅。
 
 ## 已执行检查
