@@ -95,4 +95,4 @@ if grep -Eq '^CONFIG_PACKAGE_(openbox|open-box|dockerd|containerd)=y$' .config; 
     echo 'The resulting configuration unexpectedly includes OpenBox or Docker.' >&2
     exit 1
 fi
-echo 'Inputs prepared. Inspect .config and run make -j4 V=s; this is not yet a verified release build.'
+echo 'Inputs prepared. Inspect .config and run sh scripts/r4s-build-image.sh; this is not yet a verified release build.'
