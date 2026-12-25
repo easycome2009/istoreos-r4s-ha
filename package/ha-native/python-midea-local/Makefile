@@ -3,7 +3,8 @@ PKG_NAME:=python-midea-local
 PKG_VERSION:=11.0.1
 PKG_RELEASE:=1
 PYPI_NAME:=midea_local
-PKG_HASH:=f759581cbc8fc7b256c440c7ae016119191833c34a55708e4f3dcc5732bf741a
+PKG_SOURCE_URL:=https://files.pythonhosted.org/packages/64/8b/470a94380e8ece69d237cf2c4cfffa5c5bf2148294b30fc4fdb6595bb24b
+PKG_HASH:=f1280d79988a6d6db68aea0721729aecc8940cda27320370bcc81cab2c200dd6
 PKG_LICENSE:=MIT
 include $(TOPDIR)/feeds/packages/lang/python/pypi.mk
 include $(INCLUDE_DIR)/package.mk
