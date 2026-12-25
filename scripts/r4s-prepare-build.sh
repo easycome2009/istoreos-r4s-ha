@@ -10,7 +10,8 @@ for path in "$ROOT/feeds/packages" "$ROOT/feeds.conf" "$ROOT/.config" "$INPUTS/r
     "$INPUTS/r4s-python-original" "$INPUTS/home-assistant-core-2026.9.3" \
     "$INPUTS/ha-xiaomi-miot" "$INPUTS/ha-midea-ac" "$INPUTS/haier" \
     "$INPUTS/home-assistant-frontend-20260826.7" "$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl" \
-    "$INPUTS/probatio-0.11.4-py3-none-any.whl" "$INPUTS/ha-cloud-wheels" "$INPUTS/ha-bluetooth-inputs"; do
+    "$INPUTS/probatio-0.11.4-py3-none-any.whl" "$INPUTS/ha-cloud-wheels" "$INPUTS/ha-bluetooth-inputs" \
+    "$INPUTS/homeassistant-2026.9.3-py3-none-any.whl" "$INPUTS/ha-core-translations"; do
     if [ -e "$path" ]; then
         echo "Existing build input: $path. Use a clean isolated clone." >&2
         exit 1
@@ -63,6 +64,11 @@ frontend="$INPUTS/home_assistant_frontend-20260826.7-py3-none-any.whl"
 get_wheel "$frontend" 'https://files.pythonhosted.org/packages/8c/ea/1a4fd4fb013d4d9fb1eebfb9e3a21146d3b8488a9eb8999dd664180b6719/home_assistant_frontend-20260826.7-py3-none-any.whl'
 printf '%s  %s\n' a2714fdc1ba9fac29e380ae3b57a37a1a04cbc6f0f58bff3458c2281b9152a94 "$frontend" | sha256sum -c -
 unzip -q "$frontend" -d "$INPUTS/home-assistant-frontend-20260826.7"
+
+core_wheel="$INPUTS/homeassistant-2026.9.3-py3-none-any.whl"
+get_wheel "$core_wheel" 'https://files.pythonhosted.org/packages/6f/7d/9a18cb9fe6ea1fcc675ed9957d4a287a9ffbc28dca791804a4d296431f80/homeassistant-2026.9.3-py3-none-any.whl'
+printf '%s  %s\n' 2a7a0973115f995ea4ef997f2886ad397409e97cab4b4ddcafe07eeaa12f231e "$core_wheel" | sha256sum -c -
+unzip -q "$core_wheel" 'homeassistant/components/*/translations/en.json' 'homeassistant/components/*/translations/zh-Hans.json' -d "$INPUTS/ha-core-translations"
 
 probatio="$INPUTS/probatio-0.11.4-py3-none-any.whl"
 get_wheel "$probatio" 'https://files.pythonhosted.org/packages/0c/1c/728ee57e0ae8d7fce6c7afb5b5d2ca43d38098c2b5e756c251c1a79c0574/probatio-0.11.4-py3-none-any.whl'

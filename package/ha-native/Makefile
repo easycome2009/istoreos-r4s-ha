@@ -37,6 +37,7 @@ endef
 define Build/Prepare
 	$(INSTALL_DIR) $(PKG_BUILD_DIR)
 	$(CP) $(TOPDIR)/../home-assistant-core-2026.9.3/homeassistant/. $(PKG_BUILD_DIR)/homeassistant/
+	$(CP) $(TOPDIR)/../ha-core-translations/homeassistant/components/. $(PKG_BUILD_DIR)/homeassistant/components/
 	$(CP) $(TOPDIR)/../home-assistant-core-2026.9.3/pyproject.toml $(PKG_BUILD_DIR)/
 	$(CP) $(TOPDIR)/../home-assistant-frontend-20260826.7/hass_frontend $(PKG_BUILD_DIR)/hass_frontend
 	$(CP) $(TOPDIR)/../home-assistant-frontend-20260826.7/home_assistant_frontend-20260826.7.dist-info $(PKG_BUILD_DIR)/home_assistant_frontend-20260826.7.dist-info
@@ -49,11 +50,6 @@ endef
 define Package/homeassistant-core/install
 	$(INSTALL_DIR) $(1)$(PYTHON3_PKG_DIR)/homeassistant
 	$(CP) $(PKG_BUILD_DIR)/homeassistant/. $(1)$(PYTHON3_PKG_DIR)/homeassistant/
-	$(INSTALL_DIR) $(1)$(PYTHON3_PKG_DIR)/homeassistant/components/midea/translations $(1)$(PYTHON3_PKG_DIR)/homeassistant/components/ccm15/translations
-	$(INSTALL_DATA) $(TOPDIR)/../home-assistant-core-2026.9.3/homeassistant/components/midea/translations/en.json $(1)$(PYTHON3_PKG_DIR)/homeassistant/components/midea/translations/en.json
-	$(INSTALL_DATA) $(TOPDIR)/../home-assistant-core-2026.9.3/homeassistant/components/midea/translations/zh-Hans.json $(1)$(PYTHON3_PKG_DIR)/homeassistant/components/midea/translations/zh-Hans.json
-	$(INSTALL_DATA) $(TOPDIR)/../home-assistant-core-2026.9.3/homeassistant/components/ccm15/translations/en.json $(1)$(PYTHON3_PKG_DIR)/homeassistant/components/ccm15/translations/en.json
-	$(INSTALL_DATA) $(TOPDIR)/../home-assistant-core-2026.9.3/homeassistant/components/ccm15/translations/zh-Hans.json $(1)$(PYTHON3_PKG_DIR)/homeassistant/components/ccm15/translations/zh-Hans.json
 	$(INSTALL_DIR) $(1)$(PYTHON3_PKG_DIR)
 	$(CP) $(PKG_BUILD_DIR)/pyproject.toml $(1)$(PYTHON3_PKG_DIR)/
 	unzip -q -o $(PKG_BUILD_DIR)/$(PROBATIO_WHEEL) -d $(1)$(PYTHON3_PKG_DIR)/
