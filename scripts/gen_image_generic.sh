@@ -53,6 +53,11 @@ dd if=/dev/zero of="$OUTPUT" bs=512 seek="$ROOTFSOFFSET" conv=notrunc count="$RO
 dd if="$ROOTFSIMAGE" of="$OUTPUT" bs=512 seek="$ROOTFSOFFSET" conv=notrunc
 
 [ -n "$PADDING" ] && dd if=/dev/zero of="$OUTPUT" bs=512 seek="$USERDATAOFFSET" conv=notrunc count="$USERDATASIZE"
+# For images that initialize a fresh data partition, overwrite old filesystem
+# signatures on reused media. Keep this opt-in to the target device.
+if [ -z "$PADDING" ] && [ -n "$USERDATACLEAR" ]; then
+    dd if=/dev/zero of="$OUTPUT" bs=512 seek="$USERDATAOFFSET" conv=notrunc count="$((USERDATACLEAR * 2048))"
+fi
 echo "RESET000" | dd of="$OUTPUT" bs=512 seek="$USERDATAOFFSET" conv=notrunc,sync count=1
 
 if [ -n "$GUID" ]; then
