@@ -20,7 +20,7 @@ define Package/python3-frozenlist
   SUBMENU:=Python
   TITLE:=List-like structure with a frozen state
   URL:=https://github.com/aio-libs/frozenlist
-  DEPENDS:=+python3-light
+  DEPENDS:=+python3-light +libstdcpp
 endef
 
 $(eval $(call Py3Package,python3-frozenlist))
