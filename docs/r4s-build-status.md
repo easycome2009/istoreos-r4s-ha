@@ -64,6 +64,8 @@ sh tests/test-r4s-layout.sh
 
 最后一项需要 Linux 的 `sfdisk`、`truncate` 和足以创建 12 GiB 稀疏文件的文件系统。测试使用临时文件，不操作真实磁盘。模拟测试覆盖正常扩容、已有后续分区、小卡、非 R4S、非 ext4、内核刷新失败和已扩容情况；它不等同于真实设备测试。
 
+构建镜像后，可运行 `bash tests/test-r4s-image.sh path/to/r4s-squashfs-sysupgrade.img.gz` 检查压缩数据、分区布局、启动参数、服务顺序和旧文件系统签名清除。该测试使用临时文件；需要构建出的 `fwtool`、`unsquashfs`、`sfdisk`、`debugfs`、`mkfs.ext4` 和 `blkid`。它不启动真实 R4S，也不替代实机验收。
+
 ### 旧镜像隔离测试（2026-12-22）
 
 从旧镜像的 SquashFS 提取独立根文件系统，使用 QEMU user 模拟 ARM64：Python 3.14.2 可导入 HA bootstrap。将 `colorlog`、前端版本元数据、SQLAlchemy、FNV 和 psutil 元数据按待修复版本补入该隔离副本后，HA 配置检查不再报告缺少前端或 recorder 依赖；HA 以 `--skip-pip` 启动后，测试端口返回 HTTP 302，并创建 SQLite 数据库。模拟环境未挂载 `/proc`，且无法直接运行 ARM64 的 FFmpeg 子进程，因此出现相应告警。该测试使用了旧镜像根文件系统和额外安装的 wheel，**不是新固件构建或实机验收**。
