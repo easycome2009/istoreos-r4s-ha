@@ -91,6 +91,10 @@ if ! grep -qx 'CONFIG_PACKAGE_homeassistant-core=y' .config; then
     echo 'Home Assistant was not selected by defconfig.' >&2
     exit 1
 fi
+if ! grep -qx '# CONFIG_TARGET_ROOTFS_EXT4FS is not set' .config; then
+    echo 'The R4S image must use the SquashFS system partition.' >&2
+    exit 1
+fi
 if grep -Eq '^CONFIG_PACKAGE_(openbox|open-box|dockerd|containerd)=y$' .config; then
     echo 'The resulting configuration unexpectedly includes OpenBox or Docker.' >&2
     exit 1
