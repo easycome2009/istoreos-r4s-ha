@@ -47,6 +47,8 @@
 
 自动加载平台的纯 Python 依赖由 `configs/r4s-autoload-wheels.lock` 固定；语音识别相关的三个原生扩展和相机 Python 绑定使用固定源码交叉编译。构建额外启用 libturbojpeg API。这些新增包及其相机、语音功能仍需编译和目标环境验证。
 
+后续镜像的隔离启动检查已不再报告前述 Python 模块缺失，但发现 FFmpeg 可执行文件未包含；配方现已加入 FFmpeg。模拟环境不能直接执行 ARM64 子进程，仍需在真实设备验证。
+
 ## 已执行检查
 
 在 Linux 上运行：
